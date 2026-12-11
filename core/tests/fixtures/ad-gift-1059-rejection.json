@@ -1,0 +1,12 @@
+{
+  "accountId": "2",
+  "state": "not_confirmed",
+  "purchaseSent": true,
+  "before": { "1011": 0, "6011": 10, "80001": 0 },
+  "remainingBefore": 1,
+  "errorCode": "AD_GIFT_SERVER_1000020",
+  "after": { "1011": 0, "6011": 10, "80001": 0 },
+  "remainingAfter": 1,
+  "serverConfirmed": false,
+  "confirmed": false
+}
