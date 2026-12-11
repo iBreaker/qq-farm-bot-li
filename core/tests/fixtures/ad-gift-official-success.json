@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-11",
+  "mode": "official-wechat-client-account2",
+  "physicalPhoneUsedForReference": true,
+  "headlessSuccessProven": false,
+  "accountId": "2",
+  "level": 51,
+  "goodsId": 1059,
+  "before": {
+    "at": "2026-12-11T05:02:30.876Z",
+    "remaining": 1,
+    "fertilizer80001": 0,
+    "rabbits6011": 10
+  },
+  "after": {
+    "at": "2026-12-11T05:06:37.025Z",
+    "remaining": 0,
+    "rabbits6011": 12,
+    "fertilizerPackagesVisibleInBag": 0,
+    "fertilizerAutoUse": {
+      "at": "2026-12-11T05:06:18.798Z",
+      "id": 80001,
+      "count": 5,
+      "source": "existing production warehouse success log"
+    }
+  },
+  "ui": [
+    "actual rewarded playable ad opened",
+    "after completion UI displayed reward obtained",
+    "game reward popup showed fertilizer1h x5 and rabbits x2",
+    "gift remaining changed1/1 to0/1"
+  ],
+  "runtime": {
+    "account2Restored": true,
+    "mainOnline": true,
+    "containerStartedAtUnchanged": "2026-12-11T03:22:48.72968687Z",
+    "image": "qq-farm-bot:20261210-865e04db-upstream-amd64"
+  },
+  "limits": [
+    "No raw successful IAA network response captured; protocol comes from separately verified official encoder.",
+    "Read-only pre-worker sampler failed offline status identity precondition and ran its recovery; no game RPC sent by sampler.",
+    "Worker then automatically opened5 fertilizer packages; direct unopened inventory delta was not captured.",
+    "No desktop/Linux no-phone reward success proven."
+  ],
+  "privateEvidenceSHA256": {
+    "official-reference-before.json": "ff963680d14a9d23cdebcaa76554d1c9e1ad4241593ad08cd3828b6793be2138",
+    "official-reference-stop.json": "08288a675042bfe2fbff51d8b9b6e9b5381b960ccfdf949bbbc7355a79d39faf",
+    "official-ad-first.png": "fe247109ed43363b89c84c498012da832351855000fa680209525de9ab25233a",
+    "official-ad-after35.png": "9a065e41b143b60297e523c01884e7f2f181cf56dc612d66b0725966fdb3c9bc",
+    "official-ad-return.png": "2fcc3c2638b7cafdeeb0adee5aa454fe6bd2b0a199192a2d442b22b706e66c00",
+    "official-game-exit.png": "48b034e0c6e95a84ea9079801c3284aab7607053ee0993f57ba93c231ead43e8",
+    "official-reference-after.json": "fb08c9132c6f0da0a98a70bad4332c8fcaa262e190954c68512b5bcf8ce91df3",
+    "official-reference-after-api.json": "6f0fcbc0abec34394282c3fad1bf5acde8e016e397568284573766ff35b073ab",
+    "official-reward-use.log": "8eb0c920c27de66df85d38c7a78bab2cf7ec15d7a7f618cb76b0f7ad53aeec65"
+  }
+}
