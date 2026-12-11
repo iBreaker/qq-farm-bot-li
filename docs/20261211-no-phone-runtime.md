@@ -1,4 +1,6 @@
-# 无手机广告运行环境验证（进行中）
+# 无手机广告运行环境验证（已撤回此路线）
+
+用户随后明确要求直接在实体手机抓包，不继续安卓模拟器/ARM转译路线。所有测试实例已退出；ops提交b365352将本次两份AVD配置声明为不存在，并已执行删除。API35介质只作已核验的软件归档，未启动。以下保留失败样本，不能作为下一轮启动计划。
 
 目标仍是在本 TypeScript 项目中自动领取并真实到账。这里仅记录官方客户端运行能力，不能将启动安卓、安装微信或模拟结果当成领取成功。
 
@@ -16,7 +18,7 @@ Linux02 独立测试目录 `~/workspace/artifacts/qq-farm-no-phone-runtime-20261
 | 微信安装 | exit1，INSTALL_FAILED_NO_MATCHING_ABIS，res=-113 | 这组镜像/安装包不兼容，不重复安装 |
 | 登录、游戏、领奖 | 均未尝试 | 没有无手机领取成功证据 |
 
-逐值字段及原始证据SHA256在 `core/tests/fixtures/ad-runtime-api33-incompatible.json`。失败不推及所有安卓镜像，也不能据此断言纯协议必然不可行。下一候选是官方Google Play/API35镜像，是否实际提供ARM64、能否启动微信与广告，仍需逐步实测。
+逐值字段及原始证据SHA256在 `core/tests/fixtures/ad-runtime-api33-incompatible.json`。失败不推及所有安卓镜像，也不能据此断言纯协议必然不可行。官方Google Play/API35曾列为候选，随后随用户纠正撤回，未继续测试。
 
 ## 配置与供应链
 

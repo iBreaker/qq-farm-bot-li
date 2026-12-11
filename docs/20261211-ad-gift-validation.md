@@ -69,3 +69,15 @@
 服务器回读：小兔子10→12，礼包bought0→1、remaining1→0。读取独立进程的停止态账号检查未通过，进程未发送游戏RPC便进入既定finally恢复；因此没有拿到机器人自动开包前的化肥库存快照。恢复后的已有仓库日志在05:06:18.798Z明确记录“自动使用化肥类道具x5[化肥(1小时)x5]”。这证明五份化肥已进入既有自动使用路径，不能冒充“背包80001直接0→5”的实测。
 
 脱敏字段、时间与私有证据SHA256在`core/tests/fixtures/ad-gift-official-success.json`。截图/原始背包只留本机受限目录，不提交公开仓库；本次没有抓到成功IAA原始网络回包，其字段契约仍来自前节独立的官方编码器证据。账号2已恢复，主号保持在线，容器StartedAt仍03:22:48.72968687Z、镜像865e04db未变。本次是研发用官方客户端参考样本，**不是无手机实现完成**；当天账号2礼包次数已用尽，不重复领取。
+
+## 实体手机抓包续验（12-11 14时段 SGT）
+
+按用户纠正停止模拟器路线，改用现有实体手机USB ADB。用户明确同意本次抓包临时Shell Root；通过官方Magisk31.1管理器授予有截止时间的权限，只在已核实的账号2农场进程观察目标游戏网关的TLS读写，没有启动Frida服务监听端口。原始流包含游戏及广告凭据，仅存私有目录，不提交原始帧或token。离线按WebSocket帧拆分、Gate protobuf解码，客户端body再由本项目WX TSDK解密。
+
+已取得一次真实稀有商店免费广告的RequestAd请求及回包：`ad_id=10002`、`ssv=false`；回包errorCode0、status1（PENDING），ad_token/custom_data/wx_ad_unit_id均非空。广告正常播放并显示“已获得奖励”；正常关闭后四个货位实际从蝴蝶兰/狗尾草/艾草/哈哈南瓜换为黄金果/凤仙花/青梅/帝王血，免费广告刷新按钮禁用。没有点击右侧30钻石刷新，也没有购买种子。这是10002的官方客户端样本，不能冒充1059礼包或无手机领取。
+
+本轮仍有明确证据缺口：首次300秒采集在广告关闭前结束；补接的关闭阶段采集没有获得数据，后续独立采集能再次解码真实ShopInfo及Heartbeat，但没有追回ReportAd。重接采集为什么未获得关闭阶段流量尚未确认。因此**没有完整的成功RequestAd→ReportAd请求/回包证据**，不能据界面成功推定ReportAd返回REWARDED，更不能将PENDING当发奖。
+
+收尾已退出手机游戏，账号2恢复connected=true、名称0x7c00，主号保持connected=true。Shell授权恢复拒绝（policy1/until0/logging1/notification1，随后su返回Permission denied）；本次安装的管理器、注入工具及两个脚本已删除，原有Frida文件未改。生产镜像仍865e04db、StartedAt仍03:22:48.72968687Z、health=healthy。
+
+恢复后只读核五类商城：只有1059广告礼包，sold_out、remaining0，奖励仍80001×5与6011×2。10002本次免费刷新也已使用，不能重复消费今日额度。私有证据在`~/workspace/artifacts/qq-farm-ad-research-20261211/phone-capture/`和`~/.local/state/qq-farm-operations/device-validation/`。原型ad-gift.ts仍是未接入任务的旧Purchase验证器，不是可上线领取实现；不得据其模拟成功测试宣称本功能已完成。
