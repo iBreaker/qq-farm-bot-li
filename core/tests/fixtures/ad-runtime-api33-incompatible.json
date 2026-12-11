@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-11",
+  "runtime": "official Android emulator37.2.12.0 build16428233",
+  "systemImage": "Google APIs Android13 API33 x86_64 r17",
+  "bootCompleted": true,
+  "bootProperties": {
+    "ro.product.cpu.abilist": "x86_64",
+    "ro.product.cpu.abilist32": "",
+    "ro.product.cpu.abilist64": "x86_64",
+    "ro.dalvik.vm.native.bridge": "0",
+    "ro.build.version.release": "13",
+    "ro.build.version.sdk": "33",
+    "ro.product.model": "sdk_gphone64_x86_64"
+  },
+  "apk": {
+    "version": "8.0.79",
+    "nativeABIs": [
+      "arm64-v8a"
+    ],
+    "sha256": "f2a725bc04302ad218a563533ae79356e66b64aa711b275bc919a8d432f7e15d"
+  },
+  "install": {
+    "exit": 1,
+    "error": "INSTALL_FAILED_NO_MATCHING_ABIS",
+    "nativeLibraryResult": -113
+  },
+  "accountLoginAttempted": false,
+  "gameClaimAttempted": false,
+  "noPhoneRewardSuccessProven": false,
+  "cleanup": {
+    "testQemuPID": 2351219,
+    "processAbsent": true,
+    "testPortsStillListening": []
+  },
+  "privateEvidenceSHA256": {
+    "boot-properties.json": "c449c1731fcf93a3e90e094c747773846e357e9daafe064df5bab20110e0aa7e",
+    "wechat-install-result.json": "d5bdf76148affaeee92e6c181ae784ea8be10d44387c5737a9b51bc1187242cc",
+    "lifecycle-before-stop.txt": "218fa0672935458621f34de25fb3f2459f8b23c589e4d9862d57b3e3a9707042",
+    "boot-runtime.log": "3d16a6fb31445fe242d09a0514dca26f133daf6457ab6e0d4e2ac1c615fd9b87"
+  }
+}
