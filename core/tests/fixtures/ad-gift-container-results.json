@@ -1,0 +1,116 @@
+[
+  {
+    "source": "adgift-container-context-result.json",
+    "sha256": "afd5064d0fd94202b1ef54ef27060c153a039a72e7d3042d41cce50e4436b78d",
+    "result": {
+      "accountId": "2",
+      "purchaseSent": false,
+      "reportAdSent": false,
+      "requestAdSent": true,
+      "adId": 10003,
+      "remainingBefore": 1,
+      "before": {
+        "6011": 10,
+        "80001": 0
+      },
+      "tokenPresent": true,
+      "adUnitPresent": true,
+      "extraLength": 0,
+      "extraJson": false,
+      "state": "ad_context_received",
+      "remainingAfter": 1,
+      "after": {
+        "6011": 10,
+        "80001": 0
+      },
+      "rewardConfirmed": false,
+      "account2Restored": true
+    }
+  },
+  {
+    "source": "adgift-container-report-result.json",
+    "sha256": "54ab21dbda593d6e95caf4b3988cbb1758444d3f985ac03a9db32f2dd86ab039",
+    "result": {
+      "accountId": "2",
+      "purchaseSent": false,
+      "reportAdSent": true,
+      "requestAdSent": true,
+      "adId": 10003,
+      "remainingBefore": 1,
+      "before": {
+        "6011": 10,
+        "80001": 0
+      },
+      "tokenPresent": true,
+      "adUnitPresent": true,
+      "extraLength": 0,
+      "extraJson": false,
+      "state": "client_report_received",
+      "clientReportResult": 1,
+      "reportSuccess": true,
+      "remainingAfter": 1,
+      "after": {
+        "6011": 10,
+        "80001": 0
+      },
+      "rewardConfirmed": false,
+      "account2Restored": true
+    }
+  },
+  {
+    "source": "adgift-container-purchase-after-report-result.json",
+    "sha256": "08a91345515dcf63abb803483c63fb59926b02603e449deb3be3de43843023d5",
+    "result": {
+      "accountId": "2",
+      "purchaseSent": true,
+      "reportAdSent": false,
+      "requestAdSent": false,
+      "adId": 10003,
+      "remainingBefore": 1,
+      "before": {
+        "6011": 10,
+        "80001": 0
+      },
+      "state": "purchase_after_report_rejected",
+      "errorCode": "1000020",
+      "remainingAfter": 1,
+      "after": {
+        "6011": 10,
+        "80001": 0
+      },
+      "rewardConfirmed": false,
+      "account2Restored": true
+    }
+  },
+  {
+    "source": "adgift-container-full-flow-result.json",
+    "sha256": "80796159e0e5e5dd1469c41472cca2600c075c11cbc80cfee66cddce4af70a37",
+    "result": {
+      "accountId": "2",
+      "purchaseSent": true,
+      "reportAdSent": true,
+      "requestAdSent": true,
+      "adId": 10003,
+      "remainingBefore": 1,
+      "before": {
+        "6011": 10,
+        "80001": 0
+      },
+      "tokenPresent": true,
+      "adUnitPresent": true,
+      "extraLength": 0,
+      "extraJson": false,
+      "state": "full_flow_purchase_rejected",
+      "clientReportResult": 1,
+      "reportSuccess": true,
+      "errorCode": "1000020",
+      "remainingAfter": 1,
+      "after": {
+        "6011": 10,
+        "80001": 0
+      },
+      "rewardConfirmed": false,
+      "account2Restored": true
+    }
+  }
+]

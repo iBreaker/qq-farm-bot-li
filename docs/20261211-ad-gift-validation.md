@@ -21,3 +21,20 @@
 结果：Purchase返回1000020，次数1→1，80001为0→0、6011为10→10，未到账。脱敏原始结果逐值保存为 `core/tests/fixtures/ad-gift-1059-rejection.json`；原私有账本 `~/.local/state/qq-farm-operations/adgift-2-attempt.json` 保留，不重新领取。原项目debug注释把1000020解释为参数问题，但没有本礼包的完整成功协议，不能据此声称确切缺少哪个字段，也不能断言永久无法支持。
 
 当前仍缺：礼包1059专属的广告确认/领奖成功链路。原始普通Purchase已被真实测试否定；不能靠删除ad_only门禁、伪造完成上报或mock宣称打通。后续取得成功链路并验证真实入账后，才接入自动任务、完成新旧版本集成测试及正常发布；本轮未构建或部署镜像。
+
+## 当前生产容器内直接调试
+
+按用户要求，改为 `docker exec -i qq-farm-bot node -e …`，直接复用当前容器 `/app/core/dist` 的商城、proto与网络模块；不新建容器、不修改运行代码、不构建/部署镜像。仅账号2暂时停原连接，独立调试进程使用tmp数据、无worker自动任务，finally恢复原连接并核在线；每种测试有独立排他日账本，不重放。凭据只经stdin，广告token不写输出。工具为本仓库 `core/tests/ad-gift-container-debug.cjs`，不是产品运行依赖。
+
+上游 `main` 已fetch到 `57975afbd8224f05d846e1f78c8167bcec5c2a26`；与线上865e04db的proto、mall、commerce、rare-shop文件没有差异。这里只更新了Git对象，未覆盖本地旧分支的共享未提交生成文件。
+
+四项实际结果保存在 `core/tests/fixtures/ad-gift-container-results.json`（每项附私有原始结果SHA256）：
+
+| 实际测试 | 服务端结果 | 次数与库存 |
+|---|---|---|
+| 新鲜目录实读广告位10003，RequestAd | 签发token与ad_unit，extra为空 | 次数1→1，普通肥0→0，小兔10→10 |
+| RequestAd后发送现有客户端协议ReportAd(result=1) | success=true | 同上，未到账；没有实际播放视频，不把客户端上报当广告平台回执 |
+| 上报成功、恢复连接后单独Purchase | 1000020 | 同上，未到账 |
+| 同一游戏连接内RequestAd→ReportAd→Purchase | ReportAd success=true，Purchase 1000020 | 同上，未到账；排除仅因重新登录丢上下文导致本次失败 |
+
+后两次改变了有依据的前置条件，不是超时/未知结果自动重放。均没有重复扣资源或把success冒充发奖；账号2每次最终online。上述参数组合已被真实测试否定，停止盲试result/scene/字段。仍需要1059成功客户端流程/广告平台确认链路的专属证据；仅凭现有结果不能宣称服务器确切缺少哪个字段，也不能宣称无手机方案已经打通。
