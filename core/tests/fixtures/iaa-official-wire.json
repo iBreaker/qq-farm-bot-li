@@ -1,0 +1,165 @@
+{
+  "provenance": {
+    "source": "Official WX package v88 iaapb encoder; synthetic noncredential inputs, not live reward receipts",
+    "packageSha256": "1af1d6fefc2618c7e599e1b616e5e04a634ca68cd9709aa6fde75192a2563ce5",
+    "module": "chunks:///_virtual/iaapb.ts",
+    "moduleSha256": "240efe69b9cb651e15026ce565e1dbf66219f95004d552f5369292ec33eca4f2"
+  },
+  "cases": [
+    {
+      "type": "GetAdUnitsRequest",
+      "input": {
+        "ssv": false
+      },
+      "hex": "0800"
+    },
+    {
+      "type": "RequestAdRequest",
+      "input": {
+        "ad_id": 10003,
+        "ssv": false
+      },
+      "hex": "08934e1000"
+    },
+    {
+      "type": "GetAdUnitsRequest",
+      "input": {
+        "ssv": true
+      },
+      "hex": "0801"
+    },
+    {
+      "type": "RequestAdRequest",
+      "input": {
+        "ad_id": 10003,
+        "ssv": true
+      },
+      "hex": "08934e1001"
+    },
+    {
+      "type": "GetAdUnitsReply",
+      "input": {
+        "ad_units": [
+          {
+            "ad_id": 10003,
+            "res_id": "fixture-resource",
+            "wx_ad_unit_id": "fixture-wx-ad",
+            "qq_from": "fixture-qq"
+          }
+        ]
+      },
+      "hex": "0a3008934e1210666978747572652d7265736f757263651a0d666978747572652d77782d6164220a666978747572652d7171"
+    },
+    {
+      "type": "RequestAdReply",
+      "input": {
+        "ad_token": "fixture-token",
+        "schema": "fixture://ad",
+        "custom_data": "fixture-custom-data",
+        "status": 1,
+        "qq_from": "fixture-qq",
+        "wx_ad_unit_id": "fixture-wx-ad"
+      },
+      "hex": "0a0d666978747572652d746f6b656e120c666978747572653a2f2f61641a13666978747572652d637573746f6d2d6461746120012a0a666978747572652d7171320d666978747572652d77782d6164"
+    },
+    {
+      "type": "ReportAdRequest",
+      "input": {
+        "ad_token": "fffffffffffff",
+        "watch_failed": false
+      },
+      "hex": "0a0d666666666666666666666666661000"
+    },
+    {
+      "type": "ReportAdRequest",
+      "input": {
+        "ad_token": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "watch_failed": false
+      },
+      "hex": "0a7f666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666661000"
+    },
+    {
+      "type": "ReportAdRequest",
+      "input": {
+        "ad_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "watch_failed": false
+      },
+      "hex": "0a800166666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666661000"
+    },
+    {
+      "type": "ReportAdRequest",
+      "input": {
+        "ad_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "watch_failed": false
+      },
+      "hex": "0a8002666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666661000"
+    },
+    {
+      "type": "ReportAdRequest",
+      "input": {
+        "ad_token": "fffffffffffff",
+        "watch_failed": true
+      },
+      "hex": "0a0d666666666666666666666666661001"
+    },
+    {
+      "type": "ReportAdRequest",
+      "input": {
+        "ad_token": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "watch_failed": true
+      },
+      "hex": "0a7f666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666661001"
+    },
+    {
+      "type": "ReportAdRequest",
+      "input": {
+        "ad_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "watch_failed": true
+      },
+      "hex": "0a800166666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666661001"
+    },
+    {
+      "type": "ReportAdRequest",
+      "input": {
+        "ad_token": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "watch_failed": true
+      },
+      "hex": "0a8002666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666666661001"
+    },
+    {
+      "type": "ReportAdReply",
+      "input": {
+        "status": 0
+      },
+      "hex": "0800"
+    },
+    {
+      "type": "ReportAdReply",
+      "input": {
+        "status": 1
+      },
+      "hex": "0801"
+    },
+    {
+      "type": "ReportAdReply",
+      "input": {
+        "status": 2
+      },
+      "hex": "0802"
+    },
+    {
+      "type": "ReportAdReply",
+      "input": {
+        "status": 3
+      },
+      "hex": "0803"
+    },
+    {
+      "type": "ReportAdReply",
+      "input": {
+        "status": 4
+      },
+      "hex": "0804"
+    }
+  ]
+}

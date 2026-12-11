@@ -7,6 +7,7 @@ const protobuf = require('protobufjs');
 const network = require('../dist/utils/network');
 const captured = [];
 let forcedInfoReply = null;
+let forcedAdStatus = 2;
 const originalSend = network.sendMsgAsync;
 network.sendMsgAsync = async (service, method, body) => {
     captured.push({ service, method, body: Buffer.from(body) });
@@ -15,21 +16,34 @@ network.sendMsgAsync = async (service, method, body) => {
         const { types } = require('../dist/utils/proto');
         return {
             body: Buffer.from(types.RequestAdReply.encode(types.RequestAdReply.create({
-                token: 'test-ad-token',
-                extra: '',
-                ad_unit: 'adunit-test',
+                ad_token: 'test-ad-token',
+                custom_data: 'fixture-custom-data',
+                wx_ad_unit_id: 'adunit-test',
+                status: 1,
             })).finish()),
         };
     }
     if (method === 'ReportAd') {
         const { types } = require('../dist/utils/proto');
-        return { body: Buffer.from(types.ReportAdReply.encode(types.ReportAdReply.create({ success: true })).finish()) };
+        return { body: Buffer.from(types.ReportAdReply.encode(types.ReportAdReply.create({ status: forcedAdStatus })).finish()) };
     }
     return { body: Buffer.alloc(0) };
 };
 
 const { loadProto, types } = require('../dist/utils/proto');
-const rareShop = require('../dist/services/rare-shop');
+// Load the edited TypeScript service without overwriting shared dist artifacts.
+const Module = require('node:module');
+const fs = require('node:fs');
+const ts = require('typescript');
+const rareId = require.resolve('../dist/services/rare-shop');
+const rareModule = new Module(rareId, module);
+rareModule.filename = rareId;
+rareModule.paths = Module._nodeModulePaths(path.dirname(rareId));
+require.cache[rareId] = rareModule;
+rareModule._compile(ts.transpileModule(fs.readFileSync(path.join(__dirname, '../src/services/rare-shop.ts'), 'utf8'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+}).outputText, rareId);
+const rareShop = rareModule.exports;
 const rareAuto = require('../dist/services/rare-shop-auto');
 
 // 2026-12-04 抓包的 RefreshShopInfoReply 请求体（解密后），用于验证协议字段编号。
@@ -121,7 +135,7 @@ test('已售罄的货架不再下单', async () => {
     }
 });
 
-test('看广告刷新：RequestAd 后立即 ReportAd，无人为等待', async () => {
+test('广告协议辅助函数使用官方字段与 REWARDED 状态，不人为等待', async () => {
     await loadProto();
     captured.length = 0;
     const startedAt = Date.now();
@@ -132,12 +146,29 @@ test('看广告刷新：RequestAd 后立即 ReportAd，无人为等待', async (
     ]);
     assert.equal(captured[1].service, 'gamepb.iaapb.IaaService');
     const adReq = types.RequestAdRequest.decode(captured[1].body);
-    assert.equal(Number(adReq.ad_unit_id), 10002);
+    assert.equal(Number(adReq.ad_id), 10002);
+    assert.equal(adReq.ssv, false);
     const reportReq = types.ReportAdRequest.decode(captured[2].body);
-    assert.equal(reportReq.token, 'test-ad-token');
+    assert.equal(reportReq.ad_token, 'test-ad-token');
+    assert.equal(reportReq.watch_failed, false);
     const infoReq = types.RefreshShopInfoRequest.decode(captured[3].body);
     assert.equal(Number(infoReq.shop_id), 8);
     network.sendMsgAsync = originalSend;
+});
+
+test('PENDING / EXPIRED / LIMIT_REACHED 不得当作广告奖励确认', async () => {
+    await loadProto();
+    try {
+        for (const status of [1, 3, 4]) {
+            forcedAdStatus = status;
+            captured.length = 0;
+            await assert.rejects(() => rareShop.refreshWithAd(), { code: 'RARE_SHOP_AD_REPORT_FAILED' });
+            assert.equal(captured.filter(item => item.method === 'ReportAd').length, 1);
+            assert.equal(captured.filter(item => item.method === 'RefreshShopInfo').length, 1);
+        }
+    } finally {
+        forcedAdStatus = 2;
+    }
 });
 
 test('每日一次：同日已刷新不再刷新，买过的货架不重复买', () => {

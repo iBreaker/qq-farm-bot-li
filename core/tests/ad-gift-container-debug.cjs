@@ -23,6 +23,9 @@ process.stdin.on('end',async()=>{
   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const safeCode=e=>{const code=String(e.code||String(e.message||'').match(/code=(\d+)/)?.[1]||e.message||'UNCONFIRMED');return /^[A-Z_0-9]{1,80}$/.test(code)?code:'UNCONFIRMED';};
   try {
+    // Historical probes used an incorrect IAA schema. Retain their source and
+    // evidence for audit, but never let this old entry replay live requests.
+    throw new Error('LEGACY_IAA_SCHEMA_DISABLED');
     const status=await api('/api/status');
     if(status.accountId!=='2'||status.accountName!=='0x7c00'||!status.connection?.connected)throw new Error('ACCOUNT2_IDENTITY_OFFLINE');
     temporary=fs.mkdtempSync('/tmp/farm-ad-context-');

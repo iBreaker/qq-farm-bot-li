@@ -1,5 +1,7 @@
 # 广告礼包原项目测试（未上线）
 
+> 12-11 官方客户端解码后的重要更正：早期探针的 IAA 字段解释错误。`result=1` 实为 `watch_failed=true`（观看失败），回包 `success` 实为 `IaaAdStatus` 状态枚举，不能据布尔true推断发奖。下列旧原始记录不改写，其 `reportSuccess` 只保留为旧解码结果，实际枚举值未保存、不可追溯补造。旧直接调试入口已强制禁用，不得重放。
+
 目标：在本项目 TypeScript 服务与现有自动任务中完成无手机领取。外部 Go 工具仅用于早期隔离诊断，不作为最终产品或运行依赖。
 
 ## 本轮源码与测试
@@ -38,3 +40,22 @@
 | 同一游戏连接内RequestAd→ReportAd→Purchase | ReportAd success=true，Purchase 1000020 | 同上，未到账；排除仅因重新登录丢上下文导致本次失败 |
 
 后两次改变了有依据的前置条件，不是超时/未知结果自动重放。均没有重复扣资源或把success冒充发奖；账号2每次最终online。上述参数组合已被真实测试否定，停止盲试result/scene/字段。仍需要1059成功客户端流程/广告平台确认链路的专属证据；仅凭现有结果不能宣称服务器确切缺少哪个字段，也不能宣称无手机方案已经打通。
+
+## 官方客户端协议证据与更正
+
+从 M5 的本游戏独立缓存取得官方 WX v88 包，私有原始包、解包及离线分析保存在 `~/workspace/artifacts/qq-farm-ad-research-20261211/official-m5-v88/`。官方业务代码经过混淆；离线恢复其字符串字典后，注册2134个模块，定位 `AdControl.ts`、`iaapb.ts`、`WxPlatformUtil.ts`、`RechargeGiftUI.ts`。官方完整源码与资源解码材料不提交公开仓库。
+
+已核事实（来源是官方代码，不是实际成功领取）：
+
+- 广告礼包界面调用 `AdControl.showAd(adId)`，不调用普通商城Purchase；继续猜Purchase参数不是正确方向。
+- `RequestAdRequest`：field1 `int64 ad_id`、field2 `bool ssv`。WX客户端传false；原scene=0虽碰巧同wire，语义错误。
+- `RequestAdReply`：field1 ad_token、2 schema、3 custom_data、4 status、5 qq_from、6 wx_ad_unit_id。旧extra实际是schema，旧ad_unit实际是custom_data，不能据旧标签断言广告位已读到。
+- 微信平台用 `wx_ad_unit_id` 创建真实激励视频实例，调用 `setServerSideVerificationData({customData: custom_data})` 后播放；onClose的isEnded经取反写入watch_failed。
+- `ReportAdRequest`：field1 `string ad_token`、field2 `bool watch_failed`。`true`表示失败，完成路径是`false`，原先“1=看完”的推测作废。
+- `ReportAdReply` field1是状态枚举：0 UNKNOWN、1 PENDING、2 REWARDED、3 EXPIRED、4 LIMIT_REACHED。旧bool解码会把1/2/3/4都变true，因此旧reportSuccess不能证明已发奖，也不能从旧记录反推精确状态。
+
+原项目 `iaapb.proto` 已据此修正；原有调用辅助函数同步使用正确字段，只接受REWARDED确认，不再把PENDING当成功。生产容器代码未改、未发布，线上既有禁用策略保持。
+
+`iaa-official-wire.json` 的19组wire样本由恢复后的**官方编码器实际执行**生成，输入明确为合成的非凭据数据，包含布尔值、完整回包、127/128/256长度边界和全部状态；附原包/模块SHA256。`node --test core/tests/iaa-official-contract.test.js core/tests/rare-shop.test.js` **29/29通过**。稀有商店服务从实际修改的TS源码在内存编译，未覆盖共享dist。负对照明确证明旧bool解码把PENDING读成true，新判据拒绝它。
+
+仍待完成：一次官方客户端真实播放并成功到账的证据、无手机环境的真实可行执行路径、原生自动任务集成和上线验收。以上离线证据不能替代这些步骤。

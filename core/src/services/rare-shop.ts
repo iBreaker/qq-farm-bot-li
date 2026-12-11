@@ -2,10 +2,10 @@ export {};
 /**
  * 稀有商店（游戏内「商店 → 稀有」，shop_id=8）。
  *
- * 协议来自 2026-12-04 抓包：
+ * 商店协议来自 2026-12-04 抓包，广告字段于 2026-12-11 按官方 WX v88 编码器更正：
  * - ShopService.RefreshShopInfo({ shop_id: 8 }) 读当前 4 格货架；
- * - IaaService.RequestAd({ ad_unit_id: 10002, scene: 0 }) 领广告凭据；
- * - IaaService.ReportAd({ token, result: 0 }) 领取奖励；服务端以广告平台回执判定
+ * - IaaService.RequestAd({ ad_id: 10002, ssv: false }) 领广告凭据；
+ * - IaaService.ReportAd({ ad_token, watch_failed: false }) 上报结束；服务端以广告平台回执判定
  *   「已观看」，纯协议客户端没有真实播放，等待多久都不会换架，故不做人为等待；
  * - ShopService.RefreshShopBuy({ shop_id: 8, source: 1, index, count }) 购买。
  *
@@ -72,24 +72,24 @@ async function getShopInfo(): Promise<any> {
 
 async function requestAd(): Promise<string> {
     const body = types.RequestAdRequest.encode(types.RequestAdRequest.create({
-        ad_unit_id: toLong(AD_UNIT_ID),
-        scene: 0,
+        ad_id: toLong(AD_UNIT_ID),
+        ssv: false,
     })).finish();
     const { body: replyBody } = await sendMsgAsync(IAA_SERVICE, 'RequestAd', body);
     const reply = types.RequestAdReply.decode(replyBody);
-    const token = String(reply?.token || '');
+    const token = String(reply?.ad_token || '');
     if (!token) throw businessError('RARE_SHOP_AD_TOKEN_MISSING', '广告凭据为空，无法刷新稀有商店');
     return token;
 }
 
 async function reportAd(token: string): Promise<void> {
     const body = types.ReportAdRequest.encode(types.ReportAdRequest.create({
-        token,
-        result: 0,
+        ad_token: token,
+        watch_failed: false,
     })).finish();
     const { body: replyBody } = await sendMsgAsync(IAA_SERVICE, 'ReportAd', body);
     const reply = types.ReportAdReply.decode(replyBody);
-    if (reply?.success !== true) throw businessError('RARE_SHOP_AD_REPORT_FAILED', '广告观看未确认，稀有商店尚未刷新');
+    if (Number(reply?.status) !== 2) throw businessError('RARE_SHOP_AD_REPORT_FAILED', '广告奖励尚未确认，稀有商店尚未刷新');
 }
 
 function goodsSignature(shop: any): string {

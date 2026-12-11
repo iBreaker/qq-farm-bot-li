@@ -166,7 +166,7 @@ async function loadProto(): Promise<void> {
     ]) {
         types[name] = root.lookupType(`gamepb.shoppb.${name}`);
     }
-    for (const name of ['RequestAdRequest', 'RequestAdReply', 'ReportAdRequest', 'ReportAdReply']) {
+    for (const name of ['GetAdUnitsRequest', 'AdUnitInfo', 'GetAdUnitsReply', 'RequestAdRequest', 'RequestAdReply', 'ReportAdRequest', 'ReportAdReply']) {
         types[name] = root.lookupType(`gamepb.iaapb.${name}`);
     }
     types.GetMonthCardInfosRequest = root.lookupType('gamepb.mallpb.GetMonthCardInfosRequest');

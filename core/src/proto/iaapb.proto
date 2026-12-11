@@ -2,25 +2,47 @@ syntax = "proto3";
 
 package gamepb.iaapb;
 
-// 激励广告（IaaService）。稀有商店的每日免费刷新走 RequestAd -> ReportAd。
-// 字段来自 2026-12-04 抓包：RequestAd { ad_unit_id=10002, scene=0 }，
-// ReportAd { token=<RequestAdReply.token>, result=0 }。
+// Numbers and types verified against the official WX v88 encoder, 2026-12-11.
+// Old scene/result/success names were wrong. watch_failed=true reports failure;
+// nonzero status is not a success boolean. Only IAAS_REWARDED means rewarded.
+enum IaaAdStatus {
+    IAAS_UNKNOWN = 0;
+    IAAS_PENDING = 1;
+    IAAS_REWARDED = 2;
+    IAAS_EXPIRED = 3;
+    IAAS_LIMIT_REACHED = 4;
+}
+
+message GetAdUnitsRequest { bool ssv = 1; }
+
+message AdUnitInfo {
+    int64 ad_id = 1;
+    string res_id = 2;
+    string wx_ad_unit_id = 3;
+    string qq_from = 4;
+}
+
+message GetAdUnitsReply { repeated AdUnitInfo ad_units = 1; }
+
 message RequestAdRequest {
-    int64 ad_unit_id = 1;
-    int64 scene = 2;
+    int64 ad_id = 1;
+    bool ssv = 2;
 }
 
 message RequestAdReply {
-    string token = 1;
-    string extra = 2;
-    string ad_unit = 3;
+    string ad_token = 1;
+    string schema = 2;
+    string custom_data = 3;
+    IaaAdStatus status = 4;
+    string qq_from = 5;
+    string wx_ad_unit_id = 6;
 }
 
 message ReportAdRequest {
-    string token = 1;
-    int64 result = 2;
+    string ad_token = 1;
+    bool watch_failed = 2;
 }
 
 message ReportAdReply {
-    bool success = 1;
+    IaaAdStatus status = 1;
 }
