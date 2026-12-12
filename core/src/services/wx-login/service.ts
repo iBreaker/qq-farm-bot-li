@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { getNativeWxLoginCode } from './native-protocol';
+import { registerClientGuid } from './guid-registration';
 
 const QR_CONNECT_URL = 'https://open.weixin.qq.com/connect/qrconnect';
 const QR_IMAGE_BASE = 'https://open.weixin.qq.com/connect/qrcode/';
@@ -10,6 +11,7 @@ const USER_INFO_URL = 'https://yybadaccess.3g.qq.com/pc_yyb/pcyyb_get_user_info'
 const REFRESH_TOKEN_URL = 'https://yybadaccess.3g.qq.com/pc_yyb_auth/pcyyb_refresh_token_auth';
 const OAUTH_APP_ID = 'wxd44977328b36e647';
 const USER_AGENT = 'Mozilla/5.0';
+const CALLBACK_USER_AGENT = 'YYBAppClient/5.10.8200.6949';
 const LOGIN_BUFFER_ACCESS_KEY = 'wgrdg373hy26ww2';
 
 export type ScanStatus = 'waiting' | 'scanned' | 'authorized' | 'cancelled' | 'expired';
@@ -30,6 +32,7 @@ export interface WxCredential {
 export interface WxLoginSession {
     cookies: Map<string, string>;
     uuid: string;
+    guid?: string;
     oauthCode?: string;
     openid?: string;
     nickname?: string;
@@ -82,7 +85,7 @@ async function request(url: string, cookies: Map<string, string>, init: RequestI
         let body = init.body;
         for (let redirects = 0; redirects <= 5; redirects++) {
             const headers = new Headers(init.headers);
-            headers.set('User-Agent', USER_AGENT);
+            if (!headers.has('User-Agent')) headers.set('User-Agent', USER_AGENT);
             if (cookies.size) headers.set('Cookie', cookieHeader(cookies));
             const response = await fetch(currentUrl, { ...init, method, body, headers, redirect: 'manual', signal: controller.signal });
             storeCookies(cookies, response.headers);
@@ -192,12 +195,14 @@ async function fetchUserInfo(
 export class WxLoginService {
     async createQrSession(): Promise<{ session: WxLoginSession; qr: Buffer }> {
         const cookies = new Map<string, string>();
+        const guid = crypto.randomBytes(16).toString('hex');
+        await registerClientGuid(guid);
         const params = new URLSearchParams({
             appid: OAUTH_APP_ID,
             redirect_uri: `${CALLBACK_URL}?login_type=WX`,
             response_type: 'code',
             scope: 'snsapi_login,snsapi_runtime_pcsdk',
-            state: 'web',
+            state: guid,
             fast_login: '1',
             self_redirect: 'true',
         });
@@ -207,7 +212,7 @@ export class WxLoginService {
         if (!uuid) throw new Error('Unable to parse the WeChat QR session');
         const qr = await request(`${QR_IMAGE_BASE}${encodeURIComponent(uuid)}`, cookies);
         if (qr.status < 200 || qr.status >= 300) throw new Error(`Unable to download WeChat QR image (HTTP ${qr.status})`);
-        return { session: { cookies, uuid }, qr: qr.body };
+        return { session: { cookies, uuid, guid }, qr: qr.body };
     }
 
     async poll(session: WxLoginSession): Promise<ScanStatus> {
@@ -239,8 +244,16 @@ export class WxLoginService {
         expires_at: number;
     }> {
         if (!session.oauthCode) throw new Error('Waiting for scan authorization');
-        const params = new URLSearchParams({ login_type: 'WX', code: session.oauthCode, state: 'web' });
-        const callback = await request(`${CALLBACK_URL}?${params}`, session.cookies);
+        if (!session.guid) throw new Error('登录二维码已过期，请重新获取并扫码');
+        session.cookies.set('guid', session.guid);
+        const params = new URLSearchParams({ login_type: 'WX', code: session.oauthCode, state: session.guid });
+        const callback = await request(`${CALLBACK_URL}?${params}`, session.cookies, {
+            headers: {
+                'User-Agent': CALLBACK_USER_AGENT,
+                'Referer': 'https://open.weixin.qq.com/',
+                'Ual-Access-Guid': session.guid,
+            },
+        });
         if (callback.status < 200 || callback.status >= 400) throw new Error(`WeChat authorization callback failed (HTTP ${callback.status})`);
         const nickname = extractNickname(callback.body);
         const openid = requiredCookie(session.cookies, 'openid');
